@@ -7,7 +7,7 @@ import DepartmentManagement from './Components/DepartmentManagement';
 import EmployeeModal from './Components/EmployeeModal';
 import DepartmentModal from './Components/DepartmentModal';
 import type { Department, Employee } from './Types';
-// import ConnectionTest from './Test/ConnectionTest';
+import apiClient from './api/axiosClient';
 
 interface DashboardState {
   dashboardId: number;
@@ -35,8 +35,8 @@ function App() {
 
   useEffect(() => {
     Promise.all([
-      axios.get<Employee[]>('http://localhost:8080/api/employees'),
-      axios.get<Department[]>('http://localhost:8080/api/departments'),
+      apiClient.get<Employee[]>('/employees'),
+      apiClient.get<Department[]>('/departments'),
     ])
       .then(([employeesResponse, departmentsResponse]) => {
         setSelectedDashboard((prevState) => {
@@ -58,33 +58,42 @@ function App() {
   const [editModeId, setEditModeId] = useState<number | null>(null);
 
   function handleUpdateDepartment(department: Department) {
-    axios
-      .put<Department>(
-        `http://localhost:8080/api/departments/${department.id}`,
-        department,
-      )
-      .then(() => {
-        //Maybe I can use the response data as the employee data rather than receiving as an argument the department
-        const deparmentIndex: number = selectedDashboard.departments.findIndex(
-          (myDepartment) => myDepartment.id === department.id,
-        );
-        setSelectedDashboard((prevState) => {
-          selectedDashboard.departments[deparmentIndex] = { ...department };
-          return {
-            ...prevState,
-            departments: [...prevState.departments],
-          };
-        });
+    apiClient
+      .put<Department>(`/departments/${department.id}`, department)
+      .then(({ data: updatedDepartment }) => {
+        setSelectedDashboard((prevState) => ({
+          ...prevState,
+          departments: prevState.departments.map((emp) =>
+            emp.id === updatedDepartment.id ? updatedDepartment : emp,
+          ),
+        }));
+        setEditModeId(null);
       })
       .catch((error) => {
         console.error('Error updating department:', error);
       });
-    setEditModeId(null);
+  }
+
+  function handleUpdateEmployee(employee: Employee) {
+    apiClient
+      .put<Employee>(`/employees/${employee.id}`, employee)
+      .then(({ data: updatedEmployee }) => {
+        setSelectedDashboard((prevState) => ({
+          ...prevState,
+          employees: prevState.employees.map((emp) =>
+            emp.id === updatedEmployee.id ? updatedEmployee : emp,
+          ),
+        }));
+        setEditModeId(null);
+      })
+      .catch((error) => {
+        console.error('Error updating employee:', error);
+      });
   }
 
   function handleSaveDepartment(department: Department) {
-    axios
-      .post<Department>('http://localhost:8080/api/departments', department)
+    apiClient
+      .post<Department>('/departments', department)
       .then((response) => {
         const savedDepartment = response.data;
 
@@ -94,41 +103,16 @@ function App() {
             departments: [...prevState.departments, savedDepartment],
           };
         });
+        setisDepartmentModalOpen(false);
       })
       .catch((error) => {
         console.error('Error creating department:', error);
       });
-    setisDepartmentModalOpen(false);
-  }
-
-  function handleUpdateEmployee(employee: Employee) {
-    axios
-      .put<Employee>(
-        `http://localhost:8080/api/employees/${employee.id}`,
-        employee,
-      )
-      .then(() => {
-        //Maybe I can use the response data as the employee data rather than receiving as an argument the department
-        const employeeIndex: number = selectedDashboard.employees.findIndex(
-          (myEmployee) => myEmployee.id === employee.id,
-        );
-        setSelectedDashboard((prevState) => {
-          selectedDashboard.employees[employeeIndex] = { ...employee };
-          return {
-            ...prevState,
-            employees: [...prevState.employees],
-          };
-        });
-      })
-      .catch((error) => {
-        console.error('Error updating employee:', error);
-      });
-    setEditModeId(null);
   }
 
   function handleSaveEmployee(employee: Employee) {
-    axios
-      .post<Employee>('http://localhost:8080/api/employees', employee)
+    apiClient
+      .post<Employee>('/employees', employee)
       .then((response) => {
         const savedEmployee = response.data;
 
@@ -138,11 +122,11 @@ function App() {
             employees: [...prevState.employees, savedEmployee],
           };
         });
+        setIsEmployeeModalOpen(false);
       })
       .catch((error) => {
         console.error('Error creating Employee:', error);
       });
-    setIsEmployeeModalOpen(false);
   }
 
   function showSelectedDashboard(selectedDashboardId: number) {
@@ -155,8 +139,8 @@ function App() {
   }
 
   function handleDeleteDepartment(id: number) {
-    axios
-      .delete(`http://localhost:8080/api/departments/${id}`)
+    apiClient
+      .delete(`/departments/${id}`)
       .then(() => {
         setSelectedDashboard((prev) => ({
           ...prev,
@@ -173,13 +157,9 @@ function App() {
       });
   }
 
-  function startEditing(currentId: number) {
-    setEditModeId(currentId);
-  }
-
   function handleDeleteEmployee(id: number) {
-    axios
-      .delete(`http://localhost:8080/api/employees/${id}`)
+    apiClient
+      .delete(`/employees/${id}`)
       .then(() => {
         setSelectedDashboard((prev) => ({
           ...prev,
@@ -190,6 +170,10 @@ function App() {
         console.error('Delete failed:', err);
         alert('An unexpected error occurred while deleting.');
       });
+  }
+
+  function startEditing(currentId: number) {
+    setEditModeId(currentId);
   }
 
   function goBackNoSelectedView() {

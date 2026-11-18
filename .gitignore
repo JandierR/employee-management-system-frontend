@@ -24,3 +24,9 @@ dist-ssr
 *.sw?
 src/myNotes.txt
 src/Test/ConnectionTest.tsx
+
+
+#Enviroment variables 
+.env
+.env.*
+!.env.example
