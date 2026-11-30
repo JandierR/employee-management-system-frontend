@@ -53,7 +53,7 @@ export default function DepartmentTable({
           {/*Here I need to check how to code fix this part when we have dinamic data */}
           {departmentList.map((department) => (
             <tr key={department.id} className="transition hover:bg-gray-50">
-              <td className="px-6 py-4">
+              <td className="px-6 py-4 align-middle">
                 {editModeId === department.id ? (
                   <input
                     type="text"
@@ -67,7 +67,7 @@ export default function DepartmentTable({
                   </p>
                 )}
               </td>
-              <td className="px-6 py-4">
+              <td className="px-6 py-4 align-middle">
                 {editModeId === department.id ? (
                   <textarea
                     rows={4}
@@ -81,11 +81,11 @@ export default function DepartmentTable({
                   </p>
                 )}
               </td>
-              <td className="px-6 py-4">
+              <td className="px-6 py-4 align-middle">
                 <p className="text-sm  text-gray-600">{department.id}</p>
               </td>
 
-              <td className="px-6 py-4 text-right whitespace-nowrap">
+              <td className="px-6 py-4 text-right whitespace-nowrap align-middle">
                 {editModeId === department.id ? (
                   <button
                     type="button"
